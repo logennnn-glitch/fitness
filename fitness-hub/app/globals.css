@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --chamfer: 16px;
+  --ember: #f97316;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  background: #09090b;
+}
+
+body {
+  background: #09090b;
+  color: #fafafa;
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #fafafa;
+  color: #09090b;
+}
+
+@layer utilities {
+  .font-display {
+    font-stretch: 88%;
+    word-spacing: 0.1em;
+  }
+  .font-wide {
+    font-stretch: 125%;
+  }
+}
+
+@layer components {
+  /* Corners are square; .chamfer kept as a harmless hook */
+  .chamfer {
+  }
+
+  /* Plain 1px frame (padding + background = border, so it can animate) */
+  .metal-frame {
+    position: relative;
+    background: #2e2e33;
+    padding: 1px;
+  }
+  .metal-frame > .metal-inner {
+    background: #18181b;
+    height: 100%;
+  }
+  .metal-frame-light {
+    background: #d4d4d8;
+  }
+  .metal-frame-hot {
+    background: #e4e4e7;
+  }
+
+
+  .brushed {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .eyebrow {
+    font-family: "Archivo Variable", Archivo, system-ui, sans-serif;
+    font-stretch: 125%;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .section-pad {
+    padding-top: clamp(4.5rem, 9vw, 8rem);
+    padding-bottom: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  /* Recommended plan: slow orange light travelling around the silver border */
+  .metal-frame-ember {
+    padding: 2px;
+    background: conic-gradient(
+      from var(--spin),
+      #52525b 0deg,
+      #a1a1aa 30deg,
+      #f97316 70deg,
+      #ffffff 95deg,
+      #fb923c 120deg,
+      #52525b 170deg,
+      #71717a 210deg,
+      #f97316 250deg,
+      #fdba74 268deg,
+      #52525b 310deg
+    );
+    animation: spinBorder 6s linear infinite;
+  }
+  .ember-halo {
+    filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.28));
+  }
+  .ember-halo:hover {
+    filter: drop-shadow(0 0 40px rgba(249, 115, 22, 0.38));
+  }
+
+  /* Hover/focus accent for cards: border turns ember, soft glow from the wrapper */
+  .card-glow {
+    transition: transform 0.35s var(--ease-out), filter 0.35s var(--ease-out);
+  }
+  .card-glow > .metal-frame {
+    transition: background 0.35s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .card-glow:hover {
+      transform: translateY(-6px);
+      filter: drop-shadow(0 18px 32px rgba(249, 115, 22, 0.16));
+    }
+    .card-glow:hover > .metal-frame:not(.metal-frame-ember) {
+      background: #f97316;
+    }
+  }
+  .card-glow:focus-within {
+    filter: drop-shadow(0 18px 32px rgba(249, 115, 22, 0.16));
+  }
+  .card-glow:focus-within > .metal-frame:not(.metal-frame-ember) {
+    background: #f97316;
+  }
+  .card-glow:active {
+    transform: translateY(-2px) scale(0.995);
+  }
+
+  /* Hero headline: each word rises out of a mask */
+  .mask-rise {
+    display: block;
+    transform: translateY(108%);
+    animation: maskRise 1s cubic-bezier(0.2, 0.85, 0.1, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Section headings rise out of a mask when revealed */
+  .reveal h2 {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.4em);
+    transition: clip-path 0.9s cubic-bezier(0.2, 0.85, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.85, 0.1, 1);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 80ms);
+  }
+  .reveal.is-visible h2 {
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+    transform: none;
+  }
+
+  /* Hero entrance on first load */
+  .load-up {
+    opacity: 0;
+    transform: translateY(28px);
+    animation: loadUp 0.95s var(--ease-out) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Image reveal: wipe up from the bottom, photo settles from a slight zoom */
+  .reveal-clip {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.1s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-clip img {
+    transform: scale(1.14);
+    transition: transform 1.6s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-clip-host.is-visible > .reveal-clip {
+    clip-path: inset(0 0 0 0);
+  }
+  .reveal-clip-host.is-visible > .reveal-clip img {
+    transform: none;
+  }
+}
+
+@keyframes maskRise {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes loadUp {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spinBorder {
+  to {
+    --spin: 360deg;
+  }
+}
+
+.chamfer:focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .load-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .mask-rise,
+  .reveal h2 {
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal-clip,
+  .reveal-clip img {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+  .card-glow,
+  .card-glow:hover {
+    transform: none;
+  }
+  .marquee-track,
+  .animate-pulseRing,
+  .animate-floaty,
+  .animate-heroZoom,
+  .animate-emberPulse,
+  .metal-frame-ember {
+    animation: none !important;
+  }
+}
